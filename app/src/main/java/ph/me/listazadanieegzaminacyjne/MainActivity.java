@@ -11,6 +11,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -40,9 +41,11 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onClick(View view) {
                         EditText editText = (EditText) findViewById(R.id.newElement);
+                        Spinner spinner = (Spinner) findViewById(R.id.spinner);
                         String note = editText.getText().toString();
+                        byte priority = (byte) spinner.getSelectedItemPosition();
 
-                        //noteList.add(note);
+                        noteList.add(new ToDo(note,priority));
                         arrayAdapter.notifyDataSetChanged();
                         editText.setText("");
                     }
@@ -53,13 +56,15 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
                         TextView textView = (TextView) view;
-                        if (textView.getPaintFlags() != Paint.STRIKE_THRU_TEXT_FLAG){
+                        if (!noteList.get(i).isWykonane()){
                             view.setBackgroundColor(Color.GRAY);
                             textView.setPaintFlags(Paint.STRIKE_THRU_TEXT_FLAG);
+                            noteList.get(i).setWykonane(true);
                         }
                         else {
                             view.setBackgroundColor(Color.WHITE);
                             textView.setPaintFlags(0);
+                            noteList.get(i).setWykonane(false);
                         }
                     }
                 }
@@ -68,8 +73,10 @@ public class MainActivity extends AppCompatActivity {
                 new AdapterView.OnItemLongClickListener() {
                     @Override
                     public boolean onItemLongClick(AdapterView<?> adapterView, View view, int i, long l) {
-                        noteList.remove(i);
-                        arrayAdapter.notifyDataSetChanged();
+                        if (noteList.get(i).isWykonane()){
+                            noteList.remove(i);
+                            arrayAdapter.notifyDataSetChanged();
+                        }
                         return false;
                     }
                 }
